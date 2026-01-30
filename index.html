@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>给邓欣怡的一点心意</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb);
+  animation: bg 10s infinite alternate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+@keyframes bg {
+  0% {filter: hue-rotate(0deg);}
+  100% {filter: hue-rotate(20deg);}
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* 主体 */
+.container {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 20px;
+  max-width: 90%;
+}
+
+/* 名字拆字 */
+.name {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.name span {
+  font-size: 40px;
+  font-weight: bold;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: rise 1s forwards;
+}
+
+.name span:nth-child(1){animation-delay:.2s}
+.name span:nth-child(2){animation-delay:.5s}
+.name span:nth-child(3){animation-delay:.8s}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: 0 0 16px rgba(255,255,255,.8);
+  }
+}
+
+.typing {
+  font-size: 18px;
+  line-height: 1.9;
+  min-height: 160px;
+  white-space: pre-wrap;
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 14px;
+  opacity: .85;
+}
+
+/* 点击弹词 */
+.pop {
+  position: absolute;
+  color: #fff;
+  font-size: 14px;
+  animation: pop 2.5s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes pop {
+  from {opacity:0; transform: translateY(0) scale(.8);}
+  to {opacity:1; transform: translateY(-80px) scale(1.2);}
+}
+
+/* 二维码按钮 */
+.qr-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  background: rgba(255,255,255,.25);
+  backdrop-filter: blur(6px);
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 二维码弹层 */
+.qr-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+.qr-box {
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  color: #333;
+}
+
+.qr-box p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="heart"></canvas>
+
+<div class="container">
+  <div class="name">
+    <span>邓</span>
+    <span>欣</span>
+    <span>怡</span>
+  </div>
+
+  <div id="typing" class="typing"></div>
+  <div class="hint">💗 轻点屏幕，会有惊喜</div>
+</div>
+
+<!-- 音乐 -->
+<audio id="bgm" src="./bgm.mp3" loop></audio>
+
+
+<!-- 二维码 -->
+<div class="qr-btn">💌 扫码保存</div>
+
+<div class="qr-mask" id="qrMask">
+  <div class="qr-box">
+    <div id="qrcode"></div>
+    <p>扫码打开这份心意</p>
+  </div>
+</div>
+
+<!-- QRCode 库 -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ========== 打字机 ========== */
+const text =
+`别总觉得自己不漂亮。
+真的，不要再这样想了。
+
+邓欣怡，
+你本身就已经很好。
+
+你性格温柔，
+也很开朗，
+和你相处让人很安心。
+
+请你再自信一点，
+你值得被认真喜欢，
+也值得被温柔以待。
+
+你真的，
+比自己想象中好太多了。`;
+
+let i = 0;
+const typing = document.getElementById("typing");
+(function type(){
+  if(i < text.length){
+    typing.innerHTML += text[i]==="\n"?"<br>":text[i];
+    i++;
+    setTimeout(type,60);
+  }
+})();
+
+/* ========== 爱心粒子 ========== */
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+const ps=[];
+function heart(t){
+  return {
+    x:16*Math.sin(t)**3,
+    y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+  }
+}
+
+function add(){
+  let t=Math.random()*Math.PI*2;
+  let h=heart(t);
+  ps.push({
+    x:canvas.width/2+h.x*12,
+    y:canvas.height/2+h.y*12,
+    a:1,
+    s:Math.random()*2+1
+  });
+}
+
+(function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ps.forEach((p,i)=>{
+    p.a-=.004;
+    if(p.a<=0) ps.splice(i,1);
+    ctx.fillStyle=`rgba(255,255,255,${p.a})`;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.s,0,Math.PI*2);
+    ctx.fill();
+  });
+  while(ps.length<400) add();
+  requestAnimationFrame(draw);
+})();
+
+/* ========== 点击彩蛋 + 音乐 ========== */
+const words = [
+  "你真的很温柔",
+  "你一点都不差",
+  "你值得被珍惜",
+  "你笑起来很好看",
+  "请对自己再好一点",
+  "自信的你很迷人"
+];
+
+let played=false;
+document.addEventListener("click",e=>{
+  if(!played){
+    document.getElementById("bgm").play();
+    played=true;
+  }
+  const d=document.createElement("div");
+  d.className="pop";
+  d.innerText=words[Math.floor(Math.random()*words.length)];
+  d.style.left=e.clientX+"px";
+  d.style.top=e.clientY+"px";
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2500);
+});
+
+/* ========== 二维码 ========== */
+const qrBtn = document.querySelector(".qr-btn");
+const qrMask = document.getElementById("qrMask");
+
+qrBtn.onclick = () => {
+  qrMask.style.display = "flex";
+  if(!document.getElementById("qrcode").hasChildNodes()){
+    new QRCode("qrcode", {
+      text: location.href,
+      width: 180,
+      height: 180
+    });
+  }
+};
+
+qrMask.onclick = () => qrMask.style.display = "none";
+</script>
+
+</body>
+</html>
